@@ -4,7 +4,6 @@ A pi coding agent extension that adds text-to-speech capabilities, allowing the 
 
 ## Features
 
-- **`speak` tool** — The LLM can call `speak` to read text aloud
 - **`/tts` command** — Toggle TTS on/off; when on, all assistant text responses are automatically spoken
 - **Auto-speak mode** — Reads assistant responses aloud at each `turn_end`
 - **macOS `say` backend** — Uses the native `say` command (cross-platform backends can be added)
@@ -30,8 +29,6 @@ pi -e ./tts.ts
 /tts voices       # List available voices
 /tts stop         # Stop current speech
 ```
-
-The LLM can also call the `speak` tool directly to say specific text.
 
 ## Requirements
 

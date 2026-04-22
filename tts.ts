@@ -2,17 +2,13 @@
  * pi TTS Extension 🔊
  *
  * Adds text-to-speech capabilities to pi.
- * - `speak` tool: LLM can speak text aloud
  * - `/tts` command: toggle auto-speak, configure voice/rate
  * - Auto-speak mode: reads assistant responses at turn_end
  *
  * macOS only (uses `say`). Extensible to other backends.
  */
 
-import { Type } from "@sinclair/typebox";
-import { StringEnum } from "@mariozechner/pi-ai";
 import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
-import { Text } from "@mariozechner/pi-tui";
 import { exec, execSync, spawn, type ChildProcess } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -152,56 +148,6 @@ export default function (pi: ExtensionAPI) {
 
 	pi.on("session_start", async (_event, ctx) => {
 		updateStatus(ctx);
-	});
-
-	// --- Tool: speak ---
-
-	pi.registerTool({
-		name: "speak",
-		label: "Speak",
-		description:
-			"Speak text aloud using text-to-speech. Use this to read important information, summaries, or results to the user audibly.",
-		parameters: Type.Object({
-			text: Type.String({ description: "Text to speak aloud" }),
-		}),
-
-		async execute(_toolCallId, params, signal, _onUpdate, ctx) {
-			const { text } = params as { text: string };
-
-			if (signal?.aborted) {
-				return { content: [{ type: "text", text: "Cancelled" }] };
-			}
-
-			try {
-				await sayText(text);
-				return {
-					content: [{ type: "text", text: `Spoke: "${text.slice(0, 80)}${text.length > 80 ? "..." : ""}"` }],
-					details: { voice, rate, length: text.length },
-				};
-			} catch (err: any) {
-				return {
-					content: [{ type: "text", text: `TTS error: ${err.message}` }],
-					isError: true,
-				};
-			}
-		},
-
-		renderCall(args: any, theme: any) {
-			let t = theme.fg("toolTitle", theme.bold("speak "));
-			const preview = (args.text || "").slice(0, 60);
-			t += theme.fg("muted", `"${preview}${(args.text || "").length > 60 ? "..." : ""}"`);
-			return new Text(t, 0, 0);
-		},
-
-		renderResult(result: any, _options: any, theme: any) {
-			if (result.isError) {
-				return new Text(theme.fg("error", result.content?.[0]?.text || "Error"), 0, 0);
-			}
-			const d = result.details || {};
-			let t = theme.fg("success", "🔊 Spoke");
-			t += theme.fg("dim", ` (${d.voice || voice}, ${d.length || "?"}ch)`);
-			return new Text(t, 0, 0);
-		},
 	});
 
 	// --- Command: /tts ---
